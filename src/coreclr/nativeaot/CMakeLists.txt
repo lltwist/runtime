@@ -24,7 +24,12 @@ if(CLR_CMAKE_HOST_UNIX)
 endif (CLR_CMAKE_HOST_UNIX)
 
 if(CLR_CMAKE_TARGET_ANDROID)
-    add_definitions(-DFEATURE_EMULATED_TLS)
+    # Bionic supports ELF TLS from API 29 (ANDROID_NATIVE_API_LEVEL). Experiment knob:
+    # -DPERF_ASM_NATIVE_TLS=1 drops FEATURE_EMULATED_TLS so the arm64 asm helpers use
+    # INLINE_GETTHREAD instead of calling out to RhpGetThread.
+    if(NOT PERF_ASM_NATIVE_TLS)
+        add_definitions(-DFEATURE_EMULATED_TLS)
+    endif()
     set(FEATURE_JAVAMARSHAL 1)
 endif()
 

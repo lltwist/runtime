@@ -543,6 +543,17 @@ if (CLR_CMAKE_HOST_UNIX)
     add_definitions(-DHOST_BROWSER)
   elseif(CLR_CMAKE_HOST_ANDROID)
     add_definitions(-DHOST_ANDROID)
+    # Experiment knob: -DPERF_CXX_NATIVE_TLS=1 forces ELF TLS in the C++ sources without
+    # raising __ANDROID_API__, which would also pull in API-29-only libc entry points.
+    if(PERF_CXX_NATIVE_TLS)
+      add_compile_options(-fno-emulated-tls)
+      # Experiment knob: ask for static (initial-exec) TLS so accesses become a fixed offset
+      # from the thread pointer instead of a call into the loader's dynamic TLSDESC resolver.
+      # Requires the module's TLS to fit Bionic's static TLS surplus at dlopen time.
+      if(PERF_TLS_INITIAL_EXEC)
+        add_compile_options(-ftls-model=initial-exec)
+      endif()
+    endif()
   endif()
 elseif(CLR_CMAKE_HOST_WASI)
   add_definitions(-DHOST_WASI)
