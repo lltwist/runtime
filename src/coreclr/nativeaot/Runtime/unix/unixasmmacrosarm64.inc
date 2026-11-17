@@ -290,12 +290,16 @@ C_FUNC(\Name):
 .endm
 
 .macro GETTHUNKDATA_ETLS_9
-    PROLOG_SAVE_REG_PAIR_INDEXED   fp, lr, -96           // ;; Push down stack pointer and store FP and LR
+    PROLOG_SAVE_REG_PAIR_INDEXED   fp, lr, -224          // ;; Push down stack pointer and store FP and LR
     stp         x0, x1, [sp, #0x10]
     stp         x2, x3, [sp, #0x20]
     stp         x4, x5, [sp, #0x30]
     stp         x6, x7, [sp, #0x40]
     stp         x8, xip0, [sp, #0x50]
+    stp         q0, q1, [sp, #0x60]
+    stp         q2, q3, [sp, #0x80]
+    stp         q4, q5, [sp, #0xa0]
+    stp         q6, q7, [sp, #0xc0]
 
     bl RhpGetThunkData
     mov x9, x0
@@ -305,7 +309,11 @@ C_FUNC(\Name):
     ldp         x4, x5, [sp, #0x30]
     ldp         x6, x7, [sp, #0x40]
     ldp         x8, xip0, [sp, #0x50]
-    EPILOG_RESTORE_REG_PAIR_INDEXED   fp, lr, 96
+    ldp         q0, q1, [sp, #0x60]
+    ldp         q2, q3, [sp, #0x80]
+    ldp         q4, q5, [sp, #0xa0]
+    ldp         q6, q7, [sp, #0xc0]
+    EPILOG_RESTORE_REG_PAIR_INDEXED   fp, lr, 224
 .endm
 
 .macro  InterlockedOperationBarrier
