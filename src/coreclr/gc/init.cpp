@@ -1241,6 +1241,11 @@ size_t gc_heap::get_gen0_min_size()
     if (gen0size >= (seg_size / 2))
         gen0size = seg_size / 2;
 
+#if !defined(HOST_64BIT) && !defined(SERVER_GC)
+    // Keep the 8 MB cap that 16 MB segments gave before INITIAL_ALLOC grew to 64 MB.
+    gen0size = min (gen0size, (size_t)8 * 1024 * 1024);
+#endif //!HOST_64BIT && !SERVER_GC
+
     // If the value from config is valid we use it as is without this adjustment.
     if (is_config_invalid)
     {

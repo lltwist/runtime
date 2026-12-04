@@ -4436,7 +4436,9 @@ extern initial_memory_details memory_details;
 
 #else
 
-#define INITIAL_ALLOC ((size_t)(1024*1024*16))
+// 32-bit workstation GC has no regions. With 16 MB segments a UI app with about 30 MB live data ran out of
+// ephemeral space and got blocking compacting gen2s even with background GC; 64 MB segments avoid that.
+#define INITIAL_ALLOC ((size_t)(1024*1024*64))
 #define LHEAP_ALLOC   ((size_t)(1024*1024*16))
 
 #endif  // HOST_64BIT

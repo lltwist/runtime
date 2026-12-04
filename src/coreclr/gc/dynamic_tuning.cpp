@@ -1670,7 +1670,12 @@ void gc_heap::init_static_data()
                 gc_can_use_concurrent ?
                 6 * 1024 * 1024 :
 #endif //BACKGROUND_GC
+#ifndef HOST_64BIT
+                // Keep the 8 MB that 16 MB segments gave before INITIAL_ALLOC grew to 64 MB.
+                max ((size_t)6 * 1024 * 1024, min (Align(soh_segment_size / 2), (size_t)8 * 1024 * 1024))
+#else
                 max ((size_t)6 * 1024 * 1024, min (Align(soh_segment_size / 2), (size_t)200 * 1024 * 1024))
+#endif //!HOST_64BIT
                 );
 #endif //MULTIPLE_HEAPS
 
@@ -1699,7 +1704,11 @@ void gc_heap::init_static_data()
             gc_can_use_concurrent ?
             6*1024*1024 :
 #endif //BACKGROUND_GC
+#ifndef HOST_64BIT
+            max ((size_t)6*1024*1024, min (Align(soh_segment_size/2), (size_t)8*1024*1024))
+#else
             max ((size_t)6*1024*1024, Align(soh_segment_size/2))
+#endif //!HOST_64BIT
         );
 #endif //MULTIPLE_HEAPS
 
